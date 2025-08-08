@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rede Thale - Sistema de Estoque</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background-color: #f4f4f4;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        /* Login Page */
+        .login-container {
+            max-width: 400px;
+            margin: 100px auto;
+            padding: 20px;
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+        }
+
+        .login-container h1 {
+            text-align: center;
+            margin-bottom: 20px;
+            color: #333;
+        }
+
+        .login-container input {
+            width: 100%;
+            padding: 10px;
+            margin: 10px 0;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+        }
+
+        .login-container button {
+            width: 100%;
+            padding: 10px;
+            background: #28a745;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+
+        .login-container button:hover {
+            background: #218838;
+        }
+
+        /* Navigation */
+        .nav-menu {
+            background: #333;
+            color: white;
+            padding: 15px;
+            position: fixed;
+            width: 100%;
+            top: 0;
+        }
+
+        .nav-menu ul {
+            list-style: none;
+            display: flex;
+            justify-content: space-around;
+        }
+
+        .nav-menu a {
+            color: white;
+            text-decoration: none;
+        }
+
+        .nav-menu a:hover {
+            text-decoration: underline;
+        }
+
+        /* Main Content */
+        .main-content {
+            margin-top: 70px;
+        }
+
+        .section {
+            background: white;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 8px;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+        }
+
+        .section h2 {
+            margin-bottom: 20px;
+            color: #333;
+        }
+
+        /* Form Styles */
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+        }
+
+        .form-group input, .form-group select {
+            width: 100%;
+            padding: 8px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+        }
+
+        .form-group button {
+            padding: 8px 15px;
+            margin: 5px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+
+        .btn-primary {
+            background: #007bff;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #0056b3;
+        }
+
+        .btn-danger {
+            background: #dc3545;
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background: #c82333;
+        }
+
+        /* Table Styles */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+
+        th, td {
+            padding: 10px;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+
+        th {
+            background: #f8f9fa;
+        }
+
+        /* Stock Item */
+        .stock-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px;
+            border-bottom: 1px solid #eee;
+        }
+
+        .stock-item button {
+            padding: 5px 10px;
+        }
+    </style>
+</head>
+<body>
+    <!-- Login Page -->
+    <div id="login-page" class="login-container">
+        <h1>REDE THALE</h1>
+        <div class="form-group">
+            <input type="text" id="username" placeholder="Usuário">
+        </div>
+        <div class="form-group">
+            <input type="password" id="password" placeholder="Senha">
+        </div>
+        <div class="form-group">
+            <label><input type="checkbox" id="remember-user"> Lembrar Usuário</label>
+        </div>
+        <button onclick="login()">Entrar</button>
+    </div>
+
+    <!-- Main Application -->
+    <div id="app" style="display: none;">
+        <!-- Navigation -->
+        <nav class="nav-menu">
+            <ul>
+                <li><a href="#" onclick="showSection('stock')">Estoque</a></li>
+                <li><a href="#" onclick="showSection('register')">Cadastro</a></li>
+                <li><a href="#" onclick="showSection('history')">Histórico</a></li>
+                <li><a href="#" onclick="logout()">Sair</a></li>
+            </ul>
+        </nav>
+
+        <div class="container main-content">
+            <!-- Register Section -->
+            <div id="register" class="section" style="display: none;">
+                <h2>Cadastrar Produto</h2>
+                <div class="form-group">
+                    <label>Nome do Produto</label>
+                    <input type="text" id="product-name">
+                </div>
+                <div class="form-group">
+                    <label>Código</label>
+                    <input type="text" id="product-code">
+                </div>
+                <div class="form-group">
+                    <label>Estoque Mínimo</label>
+                    <input type="number" id="min-stock">
+                </div>
+                <div class="form-group">
+                    <label>Quantidade</label>
+                    <input type="number" id="quantity">
+                </div>
+                <div class="form-group">
+                    <label>Preço Unitário</label>
+                    <input type="number" id="unit-price" step="0.01">
+                </div>
+                <div class="form-group">
+                    <button class="btn-primary" onclick="useCamera()">Usar Câmera</button>
+                    <button class="btn-primary" onclick="registerProduct()">Cadastrar</button>
+                </div>
+            </div>
+
+            <!-- Stock Section -->
+            <div id="stock" class="section">
+                <h2>Estoque</h2>
+                <div id="stock-list"></div>
+                <div class="form-group">
+                    <h3>Valor Total em Estoque: <span id="total-value">R$ 0,00</span></h3>
+                </div>
+            </div>
+
+            <!-- History Section -->
+            <div id="history" class="section" style="display: none;">
+                <h2>Histórico</h2>
+                <button class="btn-danger" onclick="clearHistory()">Limpar Histórico</button>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Produto</th>
+                            <th>Quantidade</th>
+                            <th>Preço Unitário</th>
+                            <th>Data</th>
+                            <th>Ação</th>
+                        </tr>
+                    </thead>
+                    <tbody id="history-table"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let products = [];
+        let history = [];
+
+        function login() {
+            const username = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
+            if (username && password) {
+                document.getElementById('login-page').style.display = 'none';
+                document.getElementById('app').style.display = 'block';
+                showSection('stock');
+            } else {
+                alert('Por favor, preencha usuário e senha');
+            }
+        }
+
+        function logout() {
+            document.getElementById('app').style.display = 'none';
+            document.getElementById('login-page').style.display = 'block';
+            document.getElementById('username').value = '';
+            document.getElementById('password').value = '';
+        }
+
+        function showSection(sectionId) {
+            document.querySelectorAll('.section').forEach(section => {
+                section.style.display = 'none';
+            });
+            document.getElementById(sectionId).style.display = 'block';
+        }
+
+        function registerProduct() {
+            const product = {
+                id: Date.now(),
+                name: document.getElementById('product-name').value,
+                code: document.getElementById('product-code').value,
+                minStock: parseInt(document.getElementById('min-stock').value),
+                quantity: parseInt(document.getElementById('quantity').value),
+                unitPrice: parseFloat(document.getElementById('unit-price').value)
+            };
+
+            if (product.name && product.code && product.quantity >= 0 && product.unitPrice >= 0) {
+                products.push(product);
+                addHistory(product, 'Cadastrado');
+                updateStockList();
+                clearRegisterForm();
+            } else {
+                alert('Por favor, preencha todos os campos corretamente');
+            }
+        }
+
+        function clearRegisterForm() {
+            document.getElementById('product-name').value = '';
+            document.getElementById('product-code').value = '';
+            document.getElementById('min-stock').value = '';
+            document.getElementById('quantity').value = '';
+            document.getElementById('unit-price').value = '';
+        }
+
+        function updateStockList() {
+            const stockList = document.getElementById('stock-list');
+            stockList.innerHTML = '';
+            let totalValue = 0;
+
+            products.forEach(product => {
+                totalValue += product.quantity * product.unitPrice;
+                const item = document.createElement('div');
+                item.className = 'stock-item';
+                item.innerHTML = `
+                    <div>
+                        <h3>${product.name} (${product.code})</h3>
+                        <p>Estoque Mínimo: ${product.minStock}</p>
+                        <p>Quantidade: ${product.quantity}</p>
+                        <p>Preço Unitário: R$ ${product.unitPrice.toFixed(2)}</p>
+                    </div>
+                    <div>
+                        <button class="btn-primary" onclick="sellProduct(${product.id})">VENDA 💰</button>
+                        <button class="btn-primary" onclick="addStock(${product.id})">ACRESCENTAR ➕</button>
+                        <button class="btn-primary" onclick="editProduct(${product.id})">Editar</button>
+                        <button class="btn-danger" onclick="deleteProduct(${product.id})">Excluir</button>
+                    </div>
+                `;
+                stockList.appendChild(item);
+            });
+
+            document.getElementById('total-value').textContent = `R$ ${totalValue.toFixed(2)}`;
+        }
+
+        function sellProduct(id) {
+            const product = products.find(p => p.id === id);
+            const quantity = prompt('Quantidade a vender:');
+            if (quantity && parseInt(quantity) > 0 && parseInt(quantity) <= product.quantity) {
+                product.quantity -= parseInt(quantity);
+                addHistory(product, `Vendido ${quantity} unidades`);
+                updateStockList();
+            } else {
+                alert('Quantidade inválida');
+            }
+        }
+
+        function addStock(id) {
+            const product = products.find(p => p.id === id);
+            const quantity = prompt('Quantidade a adicionar:');
+            if (quantity && parseInt(quantity) > 0) {
+                product.quantity += parseInt(quantity);
+                addHistory(product, `Adicionado ${quantity} unidades`);
+                updateStockList();
+            } else {
+                alert('Quantidade inválida');
+            }
+        }
+
+        function editProduct(id) {
+            const product = products.find(p => p.id === id);
+            document.getElementById('product-name').value = product.name;
+            document.getElementById('product-code').value = product.code;
+            document.getElementById('min-stock').value = product.minStock;
+            document.getElementById('quantity').value = product.quantity;
+            document.getElementById('unit-price').value = product.unitPrice;
+            deleteProduct(id);
+            showSection('register');
+        }
+
+        function deleteProduct(id) {
+            products = products.filter(p => p.id !== id);
+            updateStockList();
+        }
+
+        function addHistory(product, action) {
+            history.push({
+                product: product.name,
+                quantity: product.quantity,
+                unitPrice: product.unitPrice,
+                date: new Date().toLocaleString(),
+                action
+            });
+            updateHistoryTable();
+        }
+
+        function updateHistoryTable() {
+            const historyTable = document.getElementById('history-table');
+            historyTable.innerHTML = '';
+            history.forEach(item => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${item.product}</td>
+                    <td>${item.quantity}</td>
+                    <td>R$ ${item.unitPrice.toFixed(2)}</td>
+                    <td>${item.date}</td>
+                    <td>${item.action}</td>
+                `;
+                historyTable.appendChild(row);
+            });
+        }
+
+        function clearHistory() {
+            if (confirm('Tem certeza que deseja limpar o histórico?')) {
+                history = [];
+                updateHistoryTable();
+            }
+        }
+
+        function useCamera() {
+            alert('Funcionalidade de câmera não implementada neste exemplo');
+        }
+    </script>
+</body>
+</html>
